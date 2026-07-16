@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>極致慢活・銀杏與咖啡之旅｜東京 7 天 6 夜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF3E7;
+  --cream-deep:#F1E3CC;
+  --paper:#FFFDF8;
+  --ink:#4A3428;
+  --ink-soft:#8A6E5C;
+  --maple:#7A2E1F;
+  --maple-deep:#4A1B12;
+  --gold:#D9A441;
+  --gold-light:#F1CD82;
+  --terracotta:#C97B4A;
+  --white:#FFFFFF;
+  --cat-transport:#7593B0;
+  --cat-sight:#C99A3A;
+  --cat-food:#B5533C;
+  --cat-shop:#B06A8F;
+  --cat-rest:#7C9473;
+  --shadow: 0 6px 18px rgba(122,46,31,0.10);
+  --radius: 18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Noto Sans TC', sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,.serif{font-family:'Noto Serif TC', serif;}
+button{font-family:inherit; cursor:pointer;}
+a{color:inherit;}
+
+/* ---------- decorative leaf ---------- */
+.leaf{display:inline-block;}
+.leaf svg{display:block;}
+
+/* ---------- LOCK SCREEN ---------- */
+#lockScreen{
+  position:fixed; inset:0; z-index:50;
+  display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(217,164,65,0.18), transparent 40%),
+    radial-gradient(circle at 88% 85%, rgba(122,46,31,0.12), transparent 45%),
+    var(--cream);
+  padding:24px;
+}
+.lock-card{
+  width:100%; max-width:400px;
+  background:var(--paper);
+  border-radius:28px;
+  padding:44px 32px 36px;
+  text-align:center;
+  box-shadow:0 20px 45px rgba(74,27,18,0.18);
+  border:1px solid rgba(217,164,65,0.35);
+  position:relative;
+}
+.lock-card .leaf-row{display:flex; justify-content:center; gap:10px; margin-bottom:18px;}
+.lock-eyebrow{
+  font-size:12px; letter-spacing:4px; color:var(--gold); font-weight:700;
+  text-transform:uppercase; margin-bottom:10px;
+}
+.lock-title{
+  font-size:26px; font-weight:900; color:var(--maple); line-height:1.4; margin:0 0 6px;
+}
+.lock-sub{font-size:15px; color:var(--ink-soft); margin:0 0 28px;}
+.lock-input-wrap{display:flex; gap:8px; margin-bottom:10px;}
+#pwInput{
+  flex:1; min-width:0; padding:14px 16px; border-radius:14px;
+  border:2px solid var(--cream-deep); background:var(--cream);
+  font-size:20px; letter-spacing:8px; text-align:center; color:var(--maple);
+  outline:none; transition:border-color .2s;
+}
+#pwInput:focus{border-color:var(--gold);}
+#unlockBtn{
+  padding:14px 20px; border-radius:14px; border:none;
+  background:var(--maple); color:var(--gold-light); font-weight:700; font-size:15px;
+  box-shadow:0 8px 16px rgba(122,46,31,0.25);
+}
+#unlockBtn:active{transform:translateY(1px);}
+.lock-error{height:18px; font-size:12.5px; color:#B5533C; font-weight:700; margin-top:4px;}
+.lock-hint{margin-top:22px; font-size:11.5px; color:var(--ink-soft); opacity:.7;}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none; min-height:100vh; padding-bottom:88px;}
+#app.unlocked{display:block;}
+
+.app-header{
+  background:linear-gradient(135deg, var(--maple) 0%, var(--maple-deep) 100%);
+  color:var(--white); padding:22px 20px 26px;
+  border-radius:0 0 28px 28px;
+  position:relative; overflow:hidden;
+}
+.app-header::before{
+  content:""; position:absolute; right:-30px; top:-40px; width:150px; height:150px;
+  border-radius:50%; background:rgba(217,164,65,0.18);
+}
+.app-header::after{
+  content:""; position:absolute; left:-40px; bottom:-50px; width:120px; height:120px;
+  border-radius:50%; background:rgba(217,164,65,0.10);
+}
+.app-header-inner{position:relative; z-index:1; max-width:760px; margin:0 auto;}
+.app-eyebrow{font-size:11px; letter-spacing:3px; color:var(--gold-light); font-weight:700; text-transform:uppercase;}
+.app-title{font-size:24px; font-weight:900; margin:6px 0 4px; line-height:1.35;}
+.app-dates{font-size:14px; color:#E8D2B0;}
+
+.container{max-width:760px; margin:0 auto; padding:18px 16px 10px;}
+
+/* ---------- TAB PANELS ---------- */
+.panel{display:none;}
+.panel.active{display:block; animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- DAY SELECTOR ---------- */
+.day-selector{
+  display:flex; gap:10px; overflow-x:auto; padding:4px 2px 14px;
+  scrollbar-width:none;
+}
+.day-selector::-webkit-scrollbar{display:none;}
+.day-btn{
+  flex:0 0 auto; width:62px; height:74px; border-radius:18px; border:2px solid transparent;
+  background:var(--white); box-shadow:var(--shadow);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  color:var(--ink-soft); transition:all .2s;
+}
+.day-btn .dnum{font-family:'Noto Serif TC',serif; font-size:20px; font-weight:900; color:var(--maple);}
+.day-btn .dlabel{font-size:9px; letter-spacing:1px; color:var(--ink-soft); text-transform:uppercase;}
+.day-btn .ddate{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+.day-btn.active{
+  background:var(--maple); border-color:var(--gold);
+  transform:translateY(-3px);
+  box-shadow:0 10px 20px rgba(122,46,31,0.30);
+}
+.day-btn.active .dnum{color:var(--gold-light);}
+.day-btn.active .dlabel{color:var(--gold-light);}
+.day-btn.active .ddate{color:#F1E3CC;}
+
+/* ---------- DAY THEME HEADER ---------- */
+.day-theme-card{
+  background:linear-gradient(135deg, var(--gold-light), var(--gold));
+  border-radius:20px; padding:18px 20px; margin-bottom:18px;
+  box-shadow:var(--shadow);
+}
+.day-theme-eyebrow{font-size:11px; font-weight:700; color:var(--maple-deep); letter-spacing:2px;}
+.day-theme-title{font-size:21px; font-weight:900; color:var(--maple-deep); margin:4px 0 0; line-height:1.5;}
+
+/* ---------- TIMELINE ---------- */
+.timeline{position:relative; padding-left:14px;}
+.timeline::before{
+  content:""; position:absolute; left:0; top:6px; bottom:6px; width:2px;
+  background:repeating-linear-gradient(to bottom, var(--gold) 0 6px, transparent 6px 12px);
+}
+.tl-item{position:relative; margin-bottom:16px; padding-left:20px;}
+.tl-dot{
+  position:absolute; left:-19px; top:20px; width:10px; height:10px; border-radius:50%;
+  background:var(--gold); border:2px solid var(--paper); box-shadow:0 0 0 2px var(--gold);
+}
+.card{
+  background:var(--white); border-radius:var(--radius); padding:16px 18px;
+  box-shadow:var(--shadow); border:1px solid rgba(122,46,31,0.06);
+}
+.card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px;}
+.card-time{font-family:'Noto Serif TC',serif; font-weight:700; color:var(--maple); font-size:16px;}
+.cat-chip{
+  display:inline-flex; align-items:center; gap:4px; padding:5px 12px; border-radius:999px;
+  font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap;
+}
+.card-title{font-size:18px; font-weight:700; color:var(--ink); margin:2px 0 4px; line-height:1.4;}
+.card-detail{font-size:14.5px; color:var(--ink-soft); line-height:1.6; margin:0 0 10px;}
+.map-btn{
+  display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700;
+  color:var(--maple); background:var(--cream); padding:7px 12px; border-radius:10px;
+  text-decoration:none; border:1px solid var(--gold-light);
+}
+.map-btn:active{transform:scale(.97);}
+.map-btn svg{width:13px; height:13px;}
+
+/* ---------- SECTION HEADINGS (shared) ---------- */
+.section-head{margin:6px 0 16px;}
+.section-eyebrow{font-size:11px; letter-spacing:3px; color:var(--gold); font-weight:700; text-transform:uppercase;}
+.section-title{font-size:24px; font-weight:900; color:var(--maple); margin:4px 0 0;}
+
+/* ---------- BUDGET ---------- */
+.budget-summary{
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;
+}
+.budget-summary .sbox{
+  background:var(--white); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow);
+}
+.sbox .slabel{font-size:11px; color:var(--ink-soft); font-weight:700;}
+.sbox .sval{font-family:'Noto Serif TC',serif; font-size:24px; font-weight:900; color:var(--maple); margin-top:4px;}
+.sbox.total{background:linear-gradient(135deg,var(--maple),var(--maple-deep)); color:#fff;}
+.sbox.total .slabel{color:var(--gold-light);}
+.sbox.total .sval{color:#fff;}
+
+.budget-row{
+  background:var(--white); border-radius:16px; padding:16px 18px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.budget-row-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+.budget-cat{font-weight:700; font-size:17px; color:var(--ink);}
+.budget-est{font-size:14.5px; color:var(--gold); font-weight:700;}
+.budget-detail{font-size:13.5px; color:var(--ink-soft); line-height:1.5; margin-bottom:10px;}
+.budget-actual-wrap{display:flex; align-items:center; gap:8px;}
+.budget-actual-wrap label{font-size:12px; color:var(--ink-soft); font-weight:700; white-space:nowrap;}
+.budget-actual-wrap input{
+  flex:1; min-width:0; padding:11px 12px; border-radius:10px; border:2px solid var(--cream-deep);
+  background:var(--cream); font-size:16px; color:var(--maple); font-weight:700; outline:none;
+}
+.budget-actual-wrap input:focus{border-color:var(--gold);}
+.budget-remove{
+  border:none; background:transparent; color:var(--cat-food); font-size:18px; padding:0 4px; line-height:1;
+}
+.add-row-btn{
+  width:100%; padding:13px; border-radius:14px; border:2px dashed var(--gold);
+  background:transparent; color:var(--maple); font-weight:700; font-size:13.5px; margin-top:4px;
+}
+
+/* ---------- NOTES ---------- */
+.note-block{
+  background:var(--white); border-radius:18px; padding:18px 20px; margin-bottom:14px; box-shadow:var(--shadow);
+}
+.note-block h3{margin:0 0 10px; font-size:17px; color:var(--maple); display:flex; align-items:center; gap:8px;}
+.note-block ul{margin:0; padding-left:18px;}
+.note-block li{font-size:15px; line-height:1.9; color:var(--ink);}
+.note-block li b{color:var(--maple);}
+
+/* ---------- BACKUP ---------- */
+.backup-card{
+  background:var(--white); border-radius:18px; padding:18px 20px; margin-bottom:14px; box-shadow:var(--shadow);
+  border-left:5px solid var(--cat-rest);
+}
+.backup-tag{
+  display:inline-block; font-size:12.5px; font-weight:700; color:#fff; background:var(--cat-rest);
+  padding:3px 10px; border-radius:999px; margin-bottom:8px;
+}
+.backup-card h3{margin:0 0 8px; font-size:18px; color:var(--ink);}
+.backup-card p{font-size:14.5px; color:var(--ink-soft); line-height:1.75; margin:0 0 10px;}
+.backup-transit{
+  font-size:14px; background:var(--cream); border-radius:10px; padding:9px 12px; color:var(--ink);
+  line-height:1.7; margin-bottom:10px;
+}
+.backup-transit b{color:var(--maple);}
+
+/* ---------- TODO ---------- */
+.todo-add{display:flex; gap:8px; margin-bottom:16px;}
+#todoInput{
+  flex:1; min-width:0; padding:14px 16px; border-radius:14px; border:2px solid var(--cream-deep);
+  background:var(--white); font-size:16px; color:var(--ink); outline:none;
+}
+#todoInput:focus{border-color:var(--gold);}
+#todoAddBtn{
+  padding:0 18px; border-radius:14px; border:none; background:var(--maple); color:var(--gold-light);
+  font-weight:900; font-size:20px;
+}
+.todo-item{
+  display:flex; align-items:center; gap:12px; background:var(--white); border-radius:14px;
+  padding:13px 14px; margin-bottom:9px; box-shadow:var(--shadow);
+}
+.todo-check{
+  width:24px; height:24px; border-radius:50%; border:2px solid var(--gold); flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center; background:var(--cream);
+}
+.todo-check.checked{background:var(--maple); border-color:var(--maple);}
+.todo-check svg{width:13px; height:13px; opacity:0; transition:opacity .15s;}
+.todo-check.checked svg{opacity:1;}
+.todo-text{flex:1; font-size:16px; color:var(--ink); line-height:1.5;}
+.todo-text.done{color:var(--ink-soft); text-decoration:line-through;}
+.todo-del{border:none; background:transparent; color:var(--cat-food); font-size:17px; padding:2px 4px;}
+.todo-empty{text-align:center; color:var(--ink-soft); font-size:13px; padding:30px 0;}
+
+/* ---------- BOTTOM NAV ---------- */
+.bottom-nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  background:var(--paper); border-top:1px solid var(--cream-deep);
+  box-shadow:0 -6px 20px rgba(74,27,18,0.10);
+  display:flex; justify-content:center;
+}
+.bottom-nav-inner{
+  max-width:760px; width:100%; display:flex;
+}
+.nav-btn{
+  flex:1; background:none; border:none; padding:10px 4px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  color:var(--ink-soft); font-size:12px; font-weight:700;
+}
+.nav-btn .nicon{font-size:23px; line-height:1;}
+.nav-btn.active{color:var(--maple);}
+.nav-btn.active .nicon{transform:translateY(-2px);}
+
+@media (min-width:640px){
+  .app-title{font-size:26px;}
+  .container{padding:24px 24px 16px;}
+  .budget-summary{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOCK SCREEN ===================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="leaf-row" id="lockLeaves"></div>
+    <div class="lock-eyebrow">TOKYO · 2026.11.25 — 12.01</div>
+    <h1 class="lock-title">極致慢活<br>銀杏與咖啡之旅</h1>
+    <p class="lock-sub">請輸入密碼以檢視完整旅遊指引</p>
+    <div class="lock-input-wrap">
+      <input id="pwInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      <button id="unlockBtn">解鎖</button>
+    </div>
+    <div class="lock-error" id="lockError"></div>
+    <div class="lock-hint">remm六本木 · 7天6夜</div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-header-inner">
+      <div class="app-eyebrow">Tokyo Slow Travel Guide</div>
+      <h1 class="app-title">極致慢活・銀杏與咖啡之旅</h1>
+      <div class="app-dates">2026/11/25（三）— 12/01（二）｜住宿：remm六本木</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- 行程 -->
+    <div class="panel active" id="panel-itinerary">
+      <div class="day-selector" id="daySelector"></div>
+      <div id="dayThemeWrap"></div>
+      <div class="timeline" id="dayTimeline"></div>
+    </div>
+
+    <!-- 花費 -->
+    <div class="panel" id="panel-budget">
+      <div class="section-head">
+        <div class="section-eyebrow">Budget</div>
+        <h2 class="section-title">預估／實際花費</h2>
+      </div>
+      <div class="budget-summary">
+        <div class="sbox"><div class="slabel">預估總計</div><div class="sval" id="estTotal">¥0</div></div>
+        <div class="sbox total"><div class="slabel">實際總計</div><div class="sval" id="actTotal">¥0</div></div>
+      </div>
+      <div id="budgetRows"></div>
+      <button class="add-row-btn" id="addBudgetRow">＋ 新增花費項目</button>
+    </div>
+
+    <!-- 注意事項 -->
+    <div class="panel" id="panel-notes">
+      <div class="section-head">
+        <div class="section-eyebrow">Important</div>
+        <h2 class="section-title">注意事項</h2>
+      </div>
+      <div id="notesWrap"></div>
+    </div>
+
+    <!-- 備案 -->
+    <div class="panel" id="panel-backup">
+      <div class="section-head">
+        <div class="section-eyebrow">Rain Backup</div>
+        <h2 class="section-title">☔ 備案選項</h2>
+      </div>
+      <div id="backupWrap"></div>
+    </div>
+
+    <!-- 待辦 -->
+    <div class="panel" id="panel-todo">
+      <div class="section-head">
+        <div class="section-eyebrow">Checklist</div>
+        <h2 class="section-title">待辦事項</h2>
+      </div>
+      <div class="todo-add">
+        <input id="todoInput" placeholder="新增待辦事項…">
+        <button id="todoAddBtn">＋</button>
+      </div>
+      <div id="todoList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== BOTTOM NAV ===================== -->
+<div class="bottom-nav" id="bottomNav" style="display:none;">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-panel="itinerary"><span class="nicon">🗓️</span>行程</button>
+    <button class="nav-btn" data-panel="budget"><span class="nicon">💰</span>花費</button>
+    <button class="nav-btn" data-panel="notes"><span class="nicon">📌</span>注意事項</button>
+    <button class="nav-btn" data-panel="backup"><span class="nicon">☔</span>備案</button>
+    <button class="nav-btn" data-panel="todo"><span class="nicon">✅</span>待辦</button>
+  </div>
+</div>
+
+<script>
+/* ========================================================
+   DECORATIVE GINGKO LEAF (original inline SVG)
+   ======================================================== */
+function gingkoSVG(size, color){
+  return `<span class="leaf"><svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none">
+    <path d="M20 4 C10 8 4 16 6 26 C7.5 33 14 37 20 37 C26 37 32.5 33 34 26 C36 16 30 8 20 4 Z M20 4 L20 12" 
+      stroke="${color}" stroke-width="2" fill="${color}" fill-opacity="0.85" stroke-linejoin="round"/>
+    <path d="M20 14 L20 34 M20 20 L14 26 M20 20 L26 26" stroke="${color}" stroke-width="1.2" opacity="0.5"/>
+  </svg></span>`;
+}
+document.getElementById('lockLeaves').innerHTML =
+  gingkoSVG(26,'#D9A441') + gingkoSVG(34,'#7A2E1F') + gingkoSVG(26,'#D9A441');
+
+const mapIconSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+
+/* ========================================================
+   CATEGORY MAP
+   ======================================================== */
+const CAT = {
+  transport:{label:'交通', icon:'🚃', color:'var(--cat-transport)'},
+  sight:{label:'景點', icon:'🍁', color:'var(--cat-sight)'},
+  food:{label:'餐飲', icon:'🍜', color:'var(--cat-food)'},
+  shop:{label:'購物', icon:'🛍️', color:'var(--cat-shop)'},
+  rest:{label:'休息', icon:'☕', color:'var(--cat-rest)'}
+};
+
+/* ========================================================
+   ITINERARY DATA
+   ======================================================== */
+const DAYS = [
+{ day:1, date:'11/25', weekday:'三', theme:'抵達東京 ➔ 六本木 Check-in ➔ 藍瓶咖啡 ➔ KITTE夜景', items:[
+  {t:'12:55–14:30', title:'抵達羽田機場第3航廈', cat:'transport', detail:'華航 CI220 抵達，通關領行李', map:'羽田機場第3航廈'},
+  {t:'14:30–15:20', title:'機場 → 六本木', cat:'transport', detail:'京急機場線(紅)→大門站→都營大江戶線(洋紅)→六本木站7號出口', map:'六本木駅'},
+  {t:'15:20–15:45', title:'remm六本木 辦理入住', cat:'rest', detail:'7號出口徒步1分即達', map:'remm Roppongi'},
+  {t:'15:45–16:30', title:'藍瓶咖啡 六本木店', cat:'food', detail:'手沖咖啡，微醺下午茶', map:'Blue Bottle Coffee 六本木'},
+  {t:'16:30–17:00', title:'六本木 → 東京站', cat:'transport', detail:'日比谷線(銀灰)→霞ケ關站→丸之內線(紅)→東京站M17出口', map:'東京駅'},
+  {t:'17:00–18:30', title:'極味屋 東京車站店', cat:'food', detail:'黑毛和牛漢堡排', map:'極味屋 東京'},
+  {t:'18:30–19:00', title:'東京一番街・大丸百貨', cat:'shop', detail:'簡單散策，採購隔日早餐', map:'東京一番街'},
+  {t:'19:00–20:30', title:'KITTE丸之內 屋頂花園', cat:'sight', detail:'悠閒停留，東京車站夜景', map:'KITTE丸の内'},
+  {t:'20:45–21:15', title:'返回六本木飯店', cat:'transport', detail:'原路線返回，按摩椅放鬆', map:'remm Roppongi'},
+]},
+{ day:2, date:'11/26', weekday:'四', theme:'神宮外苑銀杏 ➔ 澀谷熔岩蛋包飯 ➔ 澀谷SKY落日 ➔ 東京中城散策', items:[
+  {t:'08:30–09:15', title:'房內早餐', cat:'rest', detail:'', map:'remm Roppongi'},
+  {t:'09:15–09:25', title:'六本木 → 青山一丁目', cat:'transport', detail:'都營大江戶線(洋紅)2站→青山一丁目站1號出口', map:'青山一丁目駅'},
+  {t:'09:25–11:30', title:'明治神宮外苑銀杏大道', cat:'sight', detail:'金黃銀杏並木散策', map:'明治神宮外苑いちょう並木'},
+  {t:'11:30–11:45', title:'步行至表參道巷弄', cat:'transport', detail:'沿外苑主幹道步行約15分鐘', map:'表参道'},
+  {t:'11:45–13:15', title:'SAMA 明治神宮前店', cat:'food', detail:'北海道湯咖哩', map:'SAMA 神宮前'},
+  {t:'13:15–14:30', title:'表參道・澀谷路段散策', cat:'sight', detail:'', map:'表参道'},
+  {t:'14:30–15:30', title:'澀谷 Scramble Square', cat:'sight', detail:'室內散策休息', map:'渋谷スクランブルスクエア'},
+  {t:'15:30–17:00', title:'SHIBUYA SKY 觀景台', cat:'sight', detail:'★提前1個月預約15:30場，卡位16:28日落', map:'SHIBUYA SKY'},
+  {t:'17:00–17:15', title:'步行至餐廳', cat:'transport', detail:'從Scramble Square步行約5-8分鐘', map:'Edw Yellow 渋谷店'},
+  {t:'17:15–18:30', title:'Edw Yellow 澀谷店', cat:'food', detail:'招牌熔岩蛋包飯與鬆餅', map:'Edw Yellow 渋谷店'},
+  {t:'18:30–19:00', title:'澀谷 → 六本木', cat:'transport', detail:'首推計程車(約10分／¥1,500)；或半藏門線至青山一丁目轉大江戶線', map:'六本木駅'},
+  {t:'19:00–19:15', title:'飯店稍作休息', cat:'rest', detail:'放下隨身重物，準備輕裝逛街', map:'remm Roppongi'},
+  {t:'19:15–20:45', title:'東京中城 Tokyo Midtown 散策', cat:'shop', detail:'步行4分鐘即達，B1成城石井超市可購當季水果', map:'東京ミッドタウン'},
+  {t:'20:45–', title:'返回飯店休息', cat:'rest', detail:'', map:'remm Roppongi'},
+]},
+{ day:3, date:'11/27', weekday:'五', theme:'中目黑星巴克 ➔ 目黑川散策 ➔ 池袋採購 ➔ 六本木壽喜燒', items:[
+  {t:'07:45–08:00', title:'六本木 → 中目黑', cat:'transport', detail:'日比谷線(銀灰)直達中目黑站', map:'中目黒駅'},
+  {t:'08:00–10:30', title:'星巴克臻選®烘焙工坊', cat:'food', detail:'週間悠閒早餐咖啡', map:'スターバックス リザーブ ロースタリー東京'},
+  {t:'10:30–12:30', title:"目黑川散策・Traveler's Factory", cat:'shop', detail:'獨立選物店、文具店', map:'目黒川'},
+  {t:'12:30–13:30', title:'AFURI 柚子鹽拉麵', cat:'food', detail:'中目黑店', map:'AFURI 中目黒'},
+  {t:'13:30–14:00', title:'中目黑 → 池袋', cat:'transport', detail:'日比谷線→惠比壽站→轉JR山手線(綠)直達池袋(避開霞關轉乘)', map:'池袋駅'},
+  {t:'14:00–17:30', title:'池袋東口商場・友都八喜', cat:'shop', detail:'3C與藥妝採購', map:'ヨドバシカメラ 池袋'},
+  {t:'17:30–18:15', title:'池袋 → 六本木', cat:'transport', detail:'JR山手線→惠比壽站→日比谷線→六本木站', map:'六本木駅'},
+  {t:'18:15–18:30', title:'步行至餐廳', cat:'transport', detail:'六本木站7號出口旁步行3-5分鐘', map:'WAGYU SUKIYAKI 極 六本木'},
+  {t:'18:30–20:00', title:'WAGYU SUKIYAKI 極〜GOKU〜', cat:'food', detail:'A5黑毛和牛壽喜燒・★需提前預約', map:'WAGYU SUKIYAKI 極 六本木'},
+]},
+{ day:4, date:'11/28', weekday:'六', theme:'昭和紀念公園金黃銀杏 ➔ 麻布台之丘 teamLab', items:[
+  {t:'07:30–08:00', title:'麥當勞 六本木Hills店', cat:'food', detail:'早餐提早出發', map:'マクドナルド 六本木ヒルズ店'},
+  {t:'08:00–09:15', title:'六本木 → 西立川', cat:'transport', detail:'日比谷線(銀灰)→霞關→丸之內線(紅)→四谷(赤坂口轉乘)→JR中央線快速(橘)→西立川', map:'西立川駅'},
+  {t:'09:15–10:30', title:'昭和紀念公園「水鳥之池」', cat:'sight', detail:'西立川站北口進入立川口，避開人潮', map:'国営昭和記念公園'},
+  {t:'10:30–11:45', title:'THE PACIFIC ROOM', cat:'food', detail:'湖畔景觀咖啡廳午餐', map:'THE PACIFIC ROOM 昭和記念公園'},
+  {t:'11:45–13:00', title:'金黃銀杏隧道', cat:'sight', detail:'務必13:30前離開，午後光線變弱', map:'国営昭和記念公園 いちょう並木'},
+  {t:'13:00–14:05', title:'西立川 → 麻布台之丘', cat:'transport', detail:'JR中央線快速(橘)→四谷(赤坂口轉乘)→南北線(綠)→六本木一丁目站，步行5分', map:'麻布台ヒルズ'},
+  {t:'14:35–16:00', title:'麻布台之丘中庭散策', cat:'sight', detail:'現代建築欣賞', map:'麻布台ヒルズ'},
+  {t:'16:00–18:00', title:'teamLab Borderless', cat:'sight', detail:'★預約16:00入場', map:'teamLab Borderless 麻布台'},
+  {t:'18:00–18:15', title:'步行至麻布十番站', cat:'transport', detail:'約12分鐘', map:'麻布十番駅'},
+  {t:'18:15–20:00', title:'總本家 更科堀井', cat:'food', detail:'麻布十番清爽蕎麥麵晚餐', map:'総本家 更科堀井'},
+  {t:'20:00–20:15', title:'返回六本木飯店', cat:'transport', detail:'', map:'remm Roppongi'},
+]},
+{ day:5, date:'11/29', weekday:'日', theme:'淺草風情 ➔ 隅田川秋色 ➔ 水上巴士 ➔ 台場海景', items:[
+  {t:'08:30–09:15', title:'客美多咖啡 六本木店', cat:'food', detail:'特色早餐', map:'コメダ珈琲店 六本木'},
+  {t:'09:15–09:45', title:'六本木 → 淺草', cat:'transport', detail:'日比谷線(銀灰)→人形町站→都營淺草線(玫瑰紅)→淺草站', map:'浅草駅'},
+  {t:'09:45–11:30', title:'淺草寺・雷門・仲見世通', cat:'sight', detail:'江戶風情散策', map:'浅草寺'},
+  {t:'10:50–11:50', title:'淺草名代宇奈透', cat:'food', detail:'炭烤鰻魚飯，提早排隊', map:'浅草名代 宇奈とと'},
+  {t:'11:50–13:40', title:'隅田公園散策', cat:'sight', detail:'步行至吾妻橋畔水上巴士碼頭取票', map:'隅田公園'},
+  {t:'13:40–14:40', title:'水上巴士 HOTALUNA／HIMIKO', cat:'transport', detail:'★提前1個月官網預約船票，前往台場', map:'東京都観光汽船 浅草乗り場'},
+  {t:'14:40–17:40', title:'台場海濱散策', cat:'sight', detail:'巨型鋼彈、彩虹橋藍調時刻夜景', map:'お台場海浜公園'},
+  {t:'17:40–18:20', title:'台場 → 麻布十番', cat:'transport', detail:'百合海鷗號(淺藍)→新橋站→都營大江戶線(洋紅)→麻布十番', map:'麻布十番駅'},
+  {t:'18:20–20:00', title:"Nim's Pizza 麻布十番", cat:'food', detail:'美式披薩晚餐', map:"Nim's Pizza 麻布十番"},
+  {t:'19:30–20:20', title:'微醺散策返回六本木', cat:'transport', detail:'步行約12分鐘', map:'六本木駅'},
+  {t:'20:20–21:30', title:'唐吉訶德 六本木店', cat:'shop', detail:'採購伴手禮', map:'ドン・キホーテ 六本木店'},
+]},
+{ day:6, date:'11/30', weekday:'一', theme:'🚌 川越一日遊 ＋ 炭治郎燒肉放題', items:[
+  {t:'09:20–09:45', title:'六本木 → 池袋', cat:'transport', detail:'地鐵刷西瓜卡直達池袋站', map:'池袋駅'},
+  {t:'09:45–10:10', title:'池袋站內買早餐', cat:'food', detail:"BOUL'ANGE可頌", map:'池袋駅'},
+  {t:'10:17–10:50', title:'池袋 → 川越', cat:'transport', detail:'東武東上線「急行」(藍)出示數位周遊券', map:'川越駅'},
+  {t:'10:50–11:50', title:'喜多院｜第1站', cat:'sight', detail:'東口3號月台搭小江戶名勝巡遊巴士(周遊券1刷)，參拜賞楓', map:'喜多院'},
+  {t:'11:50–12:45', title:'冰川神社｜第2站', cat:'sight', detail:'成田山前站搭川越06(周遊券2刷)，釣鯛魚籤', map:'川越氷川神社'},
+  {t:'12:45–15:30', title:'藏造老街・大正浪漫夢大道', cat:'shop', detail:'神社正門搭川越06(周遊券3刷)，札の辻下車慢活散策', map:'川越 蔵造りの町並み'},
+  {t:'15:30–16:15', title:'川越八幡宮｜第4站', cat:'sight', detail:'百年夫婦銀杏，步行6分', map:'川越八幡宮'},
+  {t:'16:15–16:30', title:'步行返回東武川越站', cat:'transport', detail:'約5分鐘', map:'川越駅'},
+  {t:'16:30–17:05', title:'川越 → 池袋', cat:'transport', detail:'東武東上線「急行」返回', map:'池袋駅'},
+  {t:'17:05–17:45', title:'池袋 → 六本木', cat:'transport', detail:'丸之內線(紅)→霞關→日比谷線(銀灰)', map:'六本木駅'},
+  {t:'17:45–18:30', title:'飯店小憩', cat:'rest', detail:'按摩椅放鬆', map:'remm Roppongi'},
+  {t:'18:30–20:30', title:'炭治郎 六本木店', cat:'food', detail:'A5黑毛和牛燒肉吃到飽・★需提前預約', map:'炭治郎 六本木'},
+  {t:'20:30–21:30', title:"L'Atelier du Pain", cat:'shop', detail:'買隔日早餐', map:"L'Atelier du Pain 六本木"},
+  {t:'21:30–', title:'六本木之丘點燈漫步', cat:'sight', detail:'與Day2中城錯開，不重複', map:'六本木ヒルズ けやき坂通り'},
+]},
+{ day:7, date:'12/01', weekday:'二', theme:'濱離宮庭園 ➔ 房內早餐 ➔ 羽田機場回程', items:[
+  {t:'08:00–08:40', title:'房內早餐', cat:'rest', detail:'前晚購買的歐包，時間略提早', map:'remm Roppongi'},
+  {t:'08:40–09:00', title:'退房寄行李', cat:'transport', detail:'都營大江戶線(洋紅)→築地市場站A1出口', map:'築地市場駅'},
+  {t:'09:00–10:20', title:'濱離宮恩賜庭園', cat:'sight', detail:'秋末楓紅、三百年松、池景散策', map:'浜離宮恩賜庭園'},
+  {t:'10:20–10:50', title:'返回飯店取行李', cat:'transport', detail:'大江戶線返回六本木站', map:'remm Roppongi'},
+  {t:'10:50–11:30', title:'六本木 → 羽田機場', cat:'transport', detail:'大江戶線(洋紅)→大門站→京急機場線(紅)→第3航廈站', map:'羽田機場第3航廈'},
+  {t:'11:30–14:15', title:'登機・安檢・免稅店', cat:'rest', detail:'緩衝約2小時45分', map:'羽田機場第3航廈'},
+  {t:'14:15', title:'華航 CI221 返台', cat:'transport', detail:'', map:'羽田機場第3航廈'},
+]},
+];
+
+/* ========================================================
+   BUDGET DATA (estimates from uploaded plan)
+   ======================================================== */
+const BUDGET_DEFAULT = [
+  {id:'transport', cat:'交通費用', est:19340, detail:'SUICA刷卡(約¥12,000)＋川越周遊券(¥2,400)＋水上巴士(¥3,440)＋Day2計程車備金(¥1,500)'},
+  {id:'ticket', cat:'門票／體驗', est:14400, detail:'SHIBUYA SKY(¥4,400)＋teamLab(¥8,400)＋濱離宮(¥600)＋川越雜項(¥1,000)'},
+  {id:'food', cat:'餐飲費用', est:85000, detail:'極味屋＋Edw Yellow＋壽喜燒極＋蕎麥麵＋炭治郎＋咖啡/小吃/歐包與水果採購'},
+];
+
+/* ========================================================
+   NOTES CONTENT
+   ======================================================== */
+const NOTES_HTML = `
+<div class="note-block">
+  <h3>⏰ 預約時間線</h3>
+  <ul>
+    <li><b>SHIBUYA SKY</b>：出發前4週的同一星期四（台灣時間23:00）於官網或Klook搶購15:30場次</li>
+    <li><b>teamLab Borderless</b>：出發前2個月官網開放購票，鎖定16:00入場</li>
+    <li><b>WAGYU SUKIYAKI 極</b> ／ <b>炭治郎燒肉</b>：建議提前1-2個月線上訂位</li>
+    <li><b>Edw Yellow 澀谷店</b>：請提前至官方Instagram或TableCheck確認傍晚時段預約，若無則現場提早排隊</li>
+    <li><b>水上巴士</b>：Day5週日熱門班次少，務必提早1個月線上購票</li>
+  </ul>
+</div>
+<div class="note-block">
+  <h3>🍁 季節與其他提醒</h3>
+  <ul>
+    <li>11月底東京約16:30日落，Day4昭和紀念公園務必13:30前離開，午後光線明顯變暗</li>
+    <li>文中出口／月台已盡量查證，出發前1-2週建議再用 Google Maps 或 Yahoo!乗換案内 複查一次（澀谷站近年持續改建中）</li>
+  </ul>
+</div>
+<div class="note-block">
+  <h3>🍓 當季草莓高CP值採買指南</h3>
+  <ul>
+    <li><b>便利折衷（Day2晚上）</b>：東京中城B1「成城石井」超市品質極佳，特價約¥800~¥1,200，離飯店近不需擠地鐵</li>
+    <li><b>平價首選（Day5晚上）</b>：唐吉訶德六本木店一樓生鮮區，常有栃木少女等品種¥598~¥798破格價</li>
+    <li><b>產地直銷（Day6下午）</b>：川越散步回車站路上留意傳統蔬果店，常能以¥400~¥600銅板價挖寶</li>
+    <li><b>日常補給</b>：飯店步行5-8分鐘圈內有「まいばすけっと」與「Olympic六本木店」，可補給瓶裝水、乳製品及平價生鮮</li>
+  </ul>
+</div>
+`;
+
+/* ========================================================
+   RAIN BACKUP DATA (with transit info)
+   ======================================================== */
+const BACKUP = [
+  {tag:'Day 2 外苑／Day 4 昭和公園 替代', title:'銀杏景點替代：森美術館 or 國立新美術館',
+   body:'雨天可改去室內展覽欣賞現代藝術，或彈性挪動當天行程順序、改天再補銀杏。',
+   transit:'<b>森美術館</b>：日比谷線「六本木駅」1C出口徒步3分（コンコース直結）／都營大江戶線「六本木駅」3號出口徒步6分<br><b>國立新美術館</b>：千代田線「乃木坂駅」6號出口直結／大江戶線「六本木駅」7號出口徒步約7分',
+   map:'森美術館'},
+  {tag:'Day 5 台場水上巴士 替代', title:'DiverCity東京Plaza／アクアシティお台場',
+   body:'船艙內觀景本不受雨天影響；若風浪過大停航，可改搭百合海鷗號直達台場，並改為室內商場逛街。',
+   transit:'<b>DiverCity東京Plaza</b>：ゆりかもめ「台場駅」徒步5分／りんかい線「東京テレポート駅」徒步3分',
+   map:'ダイバーシティ東京 プラザ'},
+  {tag:'Day 6 川越戶外散策 替代', title:'藏造老街室內店鋪／冰川神社頂棚區',
+   body:'縮短戶外停留，多安排藏造老街的室內店鋪（甜點、伴手禮店），冰川神社鯛魚籤有頂棚不受雨影響。',
+   transit:'原路線不變：東武東上線「川越駅」出站後步行進入藏造老街商圈',
+   map:'川越 蔵造りの町並み'},
+  {tag:'Day 7 濱離宮庭園 替代', title:'東京都庭園美術館',
+   body:'大雨時可改為室內展覽為主的庭園美術館，或延長行李寄放時間、改在飯店周邊悠閒購物。',
+   transit:'<b>東京都庭園美術館</b>：JR山手線「目黒駅」東口徒步7分／都營三田線・東京メトロ南北線「白金台駅」1號出口徒步6分',
+   map:'東京都庭園美術館'},
+];
+
+/* ========================================================
+   TODO DEFAULT DATA
+   ======================================================== */
+const TODO_DEFAULT = [
+  '護照效期確認（6個月以上）＋日幣現金兌換',
+  'SHIBUYA SKY 官網搶票（出發前4週週四）',
+  'teamLab Borderless 官網購票（出發前2個月）',
+  'WAGYU SUKIYAKI 極 六本木 訂位',
+  '炭治郎六本木店 燒肉吃到飽 訂位',
+  '水上巴士 HOTALUNA／HIMIKO 官網購票',
+  '川越優惠周遊券 Premium 線上開通',
+  'Edw Yellow 澀谷店 IG／TableCheck 確認預約',
+  'SUICA西瓜卡儲值 或 Mobile Suica 設定',
+  '行動網卡／WiFi機租借',
+];
+
+/* ========================================================
+   HELPERS
+   ======================================================== */
+function mapUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+function yen(n){ return '¥' + Number(n||0).toLocaleString('en-US'); }
+
+/* ========================================================
+   RENDER: DAY SELECTOR + TIMELINE
+   ======================================================== */
+let currentDay = 0;
+
+function renderDaySelector(){
+  const wrap = document.getElementById('daySelector');
+  wrap.innerHTML = DAYS.map((d,i)=>`
+    <button class="day-btn ${i===currentDay?'active':''}" data-i="${i}">
+      <span class="dnum">${d.day}</span>
+      <span class="dlabel">DAY</span>
+      <span class="ddate">${d.date}</span>
+    </button>`).join('');
+  wrap.querySelectorAll('.day-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ currentDay = parseInt(btn.dataset.i); renderDay(); });
+  });
+}
+
+function renderDay(){
+  renderDaySelector();
+  const d = DAYS[currentDay];
+  document.getElementById('dayThemeWrap').innerHTML = `
+    <div class="day-theme-card">
+      <div class="day-theme-eyebrow">DAY ${d.day} · ${d.date}（${d.weekday}）</div>
+      <div class="day-theme-title">${d.theme}</div>
+    </div>`;
+  document.getElementById('dayTimeline').innerHTML = d.items.map(it=>{
+    const c = CAT[it.cat];
+    return `
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="card">
+        <div class="card-top">
+          <div class="card-time">${it.t}</div>
+          <span class="cat-chip" style="background:${c.color}">${c.icon} ${c.label}</span>
+        </div>
+        <div class="card-title">${it.title}</div>
+        ${it.detail?`<div class="card-detail">${it.detail}</div>`:''}
+        <a class="map-btn" href="${mapUrl(it.map)}" target="_blank" rel="noopener">${mapIconSVG} 在 Google 地圖開啟</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ========================================================
+   RENDER: BUDGET
+   ======================================================== */
+function loadBudget(){
+  const saved = localStorage.getItem('tokyo_budget_rows');
+  const actuals = JSON.parse(localStorage.getItem('tokyo_budget_actuals')||'{}');
+  let rows = saved ? JSON.parse(saved) : BUDGET_DEFAULT.map(r=>({...r}));
+  return {rows, actuals};
+}
+function saveBudget(rows, actuals){
+  localStorage.setItem('tokyo_budget_rows', JSON.stringify(rows));
+  localStorage.setItem('tokyo_budget_actuals', JSON.stringify(actuals));
+}
+let BUDGET_STATE = loadBudget();
+
+function renderBudget(){
+  const {rows, actuals} = BUDGET_STATE;
+  const wrap = document.getElementById('budgetRows');
+  wrap.innerHTML = rows.map(r=>`
+    <div class="budget-row" data-id="${r.id}">
+      <div class="budget-row-top">
+        <div class="budget-cat">${r.cat}</div>
+        <div class="budget-est">預估 ${yen(r.est)}</div>
+      </div>
+      ${r.detail?`<div class="budget-detail">${r.detail}</div>`:''}
+      <div class="budget-actual-wrap">
+        <label>實際花費</label>
+        <input type="number" inputmode="numeric" placeholder="0" value="${actuals[r.id]??''}" data-id="${r.id}">
+        <button class="budget-remove" data-remove="${r.id}">✕</button>
+      </div>
+    </div>`).join('');
+
+  wrap.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      actuals[inp.dataset.id] = inp.value===''? '' : Number(inp.value);
+      saveBudget(rows, actuals);
+      updateBudgetTotals();
+    });
+  });
+  wrap.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.remove;
+      BUDGET_STATE.rows = rows.filter(r=>r.id!==id);
+      delete actuals[id];
+      saveBudget(BUDGET_STATE.rows, actuals);
+      renderBudget();
+    });
+  });
+  updateBudgetTotals();
+}
+function updateBudgetTotals(){
+  const {rows, actuals} = BUDGET_STATE;
+  const est = rows.reduce((s,r)=>s+Number(r.est||0),0);
+  const act = rows.reduce((s,r)=>s+Number(actuals[r.id]||0),0);
+  document.getElementById('estTotal').textContent = yen(est);
+  document.getElementById('actTotal').textContent = yen(act);
+}
+document.getElementById('addBudgetRow').addEventListener('click', ()=>{
+  const name = prompt('新增花費項目名稱：', '其他雜支');
+  if(!name) return;
+  const id = 'custom_'+Date.now();
+  BUDGET_STATE.rows.push({id, cat:name, est:0, detail:''});
+  saveBudget(BUDGET_STATE.rows, BUDGET_STATE.actuals);
+  renderBudget();
+});
+
+/* ========================================================
+   RENDER: NOTES
+   ======================================================== */
+function renderNotes(){
+  document.getElementById('notesWrap').innerHTML = NOTES_HTML;
+}
+
+/* ========================================================
+   RENDER: BACKUP
+   ======================================================== */
+function renderBackup(){
+  document.getElementById('backupWrap').innerHTML = BACKUP.map(b=>`
+    <div class="backup-card">
+      <span class="backup-tag">${b.tag}</span>
+      <h3>${b.title}</h3>
+      <p>${b.body}</p>
+      <div class="backup-transit">${b.transit}</div>
+      <a class="map-btn" href="${mapUrl(b.map)}" target="_blank" rel="noopener">${mapIconSVG} 在 Google 地圖開啟</a>
+    </div>`).join('');
+}
+
+/* ========================================================
+   RENDER: TODO
+   ======================================================== */
+function loadTodos(){
+  const saved = localStorage.getItem('tokyo_todos');
+  return saved ? JSON.parse(saved) : TODO_DEFAULT.map((t,i)=>({id:'d'+i, text:t, done:false}));
+}
+function saveTodos(list){ localStorage.setItem('tokyo_todos', JSON.stringify(list)); }
+let TODOS = loadTodos();
+
+const checkIconSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#F1CD82" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+function renderTodo(){
+  const wrap = document.getElementById('todoList');
+  if(TODOS.length===0){ wrap.innerHTML = '<div class="todo-empty">目前沒有待辦事項 🍃</div>'; return; }
+  wrap.innerHTML = TODOS.map(t=>`
+    <div class="todo-item" data-id="${t.id}">
+      <button class="todo-check ${t.done?'checked':''}" data-toggle="${t.id}">${checkIconSVG}</button>
+      <div class="todo-text ${t.done?'done':''}">${t.text}</div>
+      <button class="todo-del" data-del="${t.id}">✕</button>
+    </div>`).join('');
+  wrap.querySelectorAll('[data-toggle]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const item = TODOS.find(x=>x.id===b.dataset.toggle);
+      item.done = !item.done;
+      saveTodos(TODOS); renderTodo();
+    });
+  });
+  wrap.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      TODOS = TODOS.filter(x=>x.id!==b.dataset.del);
+      saveTodos(TODOS); renderTodo();
+    });
+  });
+}
+document.getElementById('todoAddBtn').addEventListener('click', addTodo);
+document.getElementById('todoInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addTodo(); });
+function addTodo(){
+  const inp = document.getElementById('todoInput');
+  const val = inp.value.trim();
+  if(!val) return;
+  TODOS.push({id:'t'+Date.now(), text:val, done:false});
+  saveTodos(TODOS); inp.value=''; renderTodo();
+}
+
+/* ========================================================
+   TAB SWITCHING
+   ======================================================== */
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant'});
+  });
+});
+
+/* ========================================================
+   PASSWORD LOCK
+   ======================================================== */
+const CORRECT_PW = '9898';
+function tryUnlock(){
+  const val = document.getElementById('pwInput').value;
+  if(val === CORRECT_PW){
+    sessionStorage.setItem('tokyo_unlocked','1');
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('app').classList.add('unlocked');
+    document.getElementById('bottomNav').style.display='flex';
+    initApp();
+  } else {
+    document.getElementById('lockError').textContent = '密碼錯誤，請再試一次';
+    const card = document.querySelector('.lock-card');
+    card.style.animation='none'; void card.offsetWidth; card.style.animation='shake .4s';
+  }
+}
+document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+document.getElementById('pwInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+const styleShake = document.createElement('style');
+styleShake.textContent = `@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}`;
+document.head.appendChild(styleShake);
+
+function initApp(){
+  renderDay();
+  renderBudget();
+  renderNotes();
+  renderBackup();
+  renderTodo();
+}
+
+if(sessionStorage.getItem('tokyo_unlocked')==='1'){
+  document.getElementById('lockScreen').style.display='none';
+  document.getElementById('app').classList.add('unlocked');
+  document.getElementById('bottomNav').style.display='flex';
+  initApp();
+}
+</script>
+</body>
+</html>
